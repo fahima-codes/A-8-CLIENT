@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { authClient } from '@/lib/auth-client';
 import RequireAuth from '@/components/Shared/RequireAuth';
+import { buildApiUrl } from '@/lib/api';
 
 export default function DashboardPage() {
   return (
@@ -26,10 +27,9 @@ function DashboardContent() {
     if (!user?.email) return;
     const fetchStats = async () => {
       try {
-        const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
         const [listingsRes, bookingsRes] = await Promise.all([
-          fetch(`${API}/studios?email=${user.email}`),
-          fetch(`${API}/bookings?email=${user.email}`),
+          fetch(buildApiUrl(`/studios?email=${user.email}`)),
+          fetch(buildApiUrl(`/bookings?email=${user.email}`)),
         ]);
         const listings = await listingsRes.json();
         const bookings: { status?: string }[] = await bookingsRes.json();

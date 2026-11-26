@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { Aperture, Check, Loader2, X } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
@@ -22,6 +22,8 @@ function validatePassword(password: string): Validation {
 }
 export default function RegisterPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const desiredRoute = searchParams.get('redirect') || '/';
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -66,15 +68,22 @@ export default function RegisterPage() {
     }
 
     toast.success('Account created! Please log in.');
-    router.push('/login');
+    router.push(`/login?redirect=${encodeURIComponent(desiredRoute)}`);
   }
 
   async function handleGoogle() {
     setGoogleLoading(true);
-    await authClient.signIn.social({
+    const { error, data } = await authClient.signIn.social({
       provider: 'google',
-      callbackURL: '/',
+      callbackURL: desiredRoute,
     });
+
+    if (error) {
+      toast.error(error.message ?? 'Google sign-up failed. Please try again.');
+    } else if (data?.url && !data.redirect) {
+      // react client redirect unccho na korle nijei navigate koro
+      window.location.href = data.url;
+    }
     setGoogleLoading(false);
   }
 
@@ -272,7 +281,7 @@ export default function RegisterPage() {
         <p className="mt-6 text-center text-sm text-zinc-500">
           Already have an account?{' '}
           <Link
-            href="/login"
+            href={`/login?redirect=${encodeURIComponent(desiredRoute)}`}
             className="font-bold text-zinc-900 underline-offset-4 hover:underline dark:text-white"
           >
             Log in

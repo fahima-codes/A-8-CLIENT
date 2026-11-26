@@ -10,6 +10,8 @@ import {
 import BookModal from '@/components/Studios/BookingModal';
 import { auth } from '@/lib/auth';
 import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { API_BASE_URL, buildApiUrl } from '@/lib/api';
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -33,16 +35,22 @@ type Studio = {
   ownerEmail?: string;
 };
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_URL = API_BASE_URL;
 
 const StudioDetailsPage = async ({ params }: Props) => {
   const { id } = await params;
+  const requestHeaders = await headers();
+  const session = await auth.api.getSession({ headers: requestHeaders });
+
+  if (!session) {
+    redirect(`/login?redirect=${encodeURIComponent(`/studios/${id}`)}`);
+  }
 
   let studio: Studio | null = null;
   let errorMessage = '';
 
   const jwtToken = await auth.api.getToken({
-    headers: await headers(),
+    headers: requestHeaders,
   });
 
   if (!jwtToken?.token) {
@@ -51,7 +59,7 @@ const StudioDetailsPage = async ({ params }: Props) => {
     errorMessage = 'API URL is not configured.';
   } else {
     try {
-      const res = await fetch(`${API_URL}/studios/${id}`, {
+      const res = await fetch(buildApiUrl(`/studios/${id}`), {
         headers: {
           Authorization: `Bearer ${jwtToken.token}`,
         },

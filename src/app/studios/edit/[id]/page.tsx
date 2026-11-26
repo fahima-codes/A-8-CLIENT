@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import RequireAuth from '@/components/Shared/RequireAuth';
 import { getAuthToken } from '@/lib/getTokenFromServer';
+import { buildApiUrl } from '@/lib/api';
 
 type Studio = {
   _id: string;
@@ -36,9 +37,7 @@ function EditStudioContent() {
   // Old data load
   useEffect(() => {
     async function fetchStudio() {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/studios/${id}`,
-      );
+      const res = await fetch(buildApiUrl(`/studios/${id}`));
       const data = await res.json();
       setStudio(data);
       setLoading(false);
@@ -72,7 +71,7 @@ function EditStudioContent() {
       }
 
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/studios/${id}`,
+        buildApiUrl(`/studios/${id}`),
         {
           method: 'PATCH',
           headers: {

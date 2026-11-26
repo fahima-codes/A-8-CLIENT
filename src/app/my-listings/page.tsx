@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { authClient } from '@/lib/auth-client';
 import { getAuthToken } from '@/lib/getTokenFromServer';
 import RequireAuth from '@/components/Shared/RequireAuth';
+import { buildApiUrl } from '@/lib/api';
 
 type Studio = {
   _id: string;
@@ -40,7 +41,7 @@ function MyListingsContent() {
       if (!userEmail) return;
       try {
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/studios?email=${userEmail}`,
+          buildApiUrl(`/studios?email=${userEmail}`),
           {
             cache: 'no-store',
           },
@@ -84,7 +85,7 @@ function MyListingsContent() {
       }
 
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/studios/${id}`,
+        buildApiUrl(`/studios/${id}`),
         {
           method: 'DELETE',
           headers: {

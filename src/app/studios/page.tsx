@@ -4,6 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { MapPin, Search, SlidersHorizontal, Star } from 'lucide-react';
+import { buildApiUrl } from '@/lib/api';
 
 type Studio = {
   _id: string;
@@ -46,7 +47,7 @@ function StudiosContent() {
   useEffect(() => {
     async function loadStudios() {
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/studios`);
+        const res = await fetch(buildApiUrl('/studios'));
         if (!res.ok) throw new Error('Studios could not be loaded');
 
         const data = await res.json();

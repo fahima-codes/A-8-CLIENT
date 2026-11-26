@@ -41,10 +41,17 @@ export default function LoginPage() {
 
   async function handleGoogle() {
     setGoogleLoading(true);
-    await authClient.signIn.social({
+    const { error, data } = await authClient.signIn.social({
       provider: 'google',
       callbackURL: desiredRoute,
     });
+
+    if (error) {
+      toast.error(error.message ?? 'Google sign-in failed. Please try again.');
+    } else if (data?.url && !data.redirect) {
+      // react client redirect unccho na korle nijei navigate koro
+      window.location.href = data.url;
+    }
     setGoogleLoading(false);
   }
 
@@ -173,7 +180,7 @@ export default function LoginPage() {
         <p className="mt-6 text-center text-sm text-zinc-500">
           New to StudioSpace?{' '}
           <Link
-            href="/register"
+            href={`/register?redirect=${encodeURIComponent(desiredRoute)}`}
             className="font-bold text-zinc-900 underline-offset-4 hover:underline dark:text-white"
           >
             Create an account

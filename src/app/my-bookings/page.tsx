@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { authClient } from '@/lib/auth-client';
 import { getAuthToken } from '@/lib/getTokenFromServer';
 import RequireAuth from '@/components/Shared/RequireAuth';
+import { buildApiUrl } from '@/lib/api';
 
 type Booking = {
   _id: string;
@@ -37,7 +38,7 @@ function MyBookingsContent() {
     if (!user?.email) return;
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/bookings?email=${user.email}`,
+        buildApiUrl(`/bookings?email=${user.email}`),
       );
       const data = await res.json();
       setBookings(data);
@@ -61,7 +62,7 @@ function MyBookingsContent() {
     }
 
     const res = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/bookings/${cancelId}`,
+      buildApiUrl(`/bookings/${cancelId}`),
       {
         method: 'DELETE',
         headers: {

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { buildApiUrl } from '@/lib/api';
 
 type Studio = { category?: string };
 
@@ -17,11 +18,9 @@ export default function Catagories() {
   const [studios, setStudios] = useState<Studio[]>([]);
 
   useEffect(() => {
-    fetch(
-      `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/studios`,
-    )
+    fetch(buildApiUrl('/studios'))
       .then(res => res.json())
-      .then(data => setStudios(Array.isArray(data) ? data : []))
+      .then(data => setStudios(Array.isArray(data) ? data : data?.data ?? []))
       .catch(() => setStudios([]));
   }, []);
 

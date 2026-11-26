@@ -13,6 +13,7 @@ import {
   MapPin,
   Star,
 } from 'lucide-react';
+import { buildApiUrl } from '@/lib/api';
 
 type Studio = {
   _id: string;
@@ -29,11 +30,9 @@ export default function FeaturedStudios() {
   const [studios, setStudios] = useState<Studio[]>([]);
 
   useEffect(() => {
-    fetch(
-      `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/studios`,
-    )
+    fetch(buildApiUrl('/studios'))
       .then(res => res.json())
-      .then(data => setStudios(Array.isArray(data) ? data : []))
+      .then(data => setStudios(Array.isArray(data) ? data : data?.data ?? []))
       .catch(() => setStudios([]));
   }, []);
 

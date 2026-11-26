@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { ImagePlus, Loader2 } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
 import RequireAuth from '@/components/Shared/RequireAuth';
+import { API_BASE_URL, buildApiUrl } from '@/lib/api';
 
 const IMGBB_KEY = process.env.NEXT_PUBLIC_IMGBB_KEY;
 
@@ -104,9 +105,7 @@ function AddStudioContent() {
       return;
     }
 
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-
-    if (!apiUrl) {
+    if (!API_BASE_URL) {
       toast.error('API URL is not configured.');
       return;
     }
@@ -146,7 +145,7 @@ function AddStudioContent() {
         ownerEmail: user.email,
       };
 
-      const res = await fetch(`${apiUrl}/add-studio`, {
+      const res = await fetch(buildApiUrl('/add-studio'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

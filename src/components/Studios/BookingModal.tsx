@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { X } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
 import { getAuthToken } from '@/lib/getTokenFromServer';
+import { buildApiUrl } from '@/lib/api';
 
 type Studio = {
   _id: string;
@@ -31,10 +32,10 @@ export default function BookModal({ studio }: { studio: Studio }) {
     date && startTime && endTime
       ? Math.max(
           0,
-          (Number(endTime.split(':')[0]) +
+          Number(endTime.split(':')[0]) +
             Number(endTime.split(':')[1]) / 60 -
             (Number(startTime.split(':')[0]) +
-              Number(startTime.split(':')[1]) / 60)),
+              Number(startTime.split(':')[1]) / 60),
         )
       : 0;
   const total = hours * (studio.hourlyRate ?? 0);
@@ -49,6 +50,9 @@ export default function BookModal({ studio }: { studio: Studio }) {
   }
 
   async function handleBook() {
+    const token = await getAuthToken();
+    console.log('MY TOKEN:', token); // eita add koro
+    console.log('TOKEN LENGTH:', token?.length);
     if (!date || !startTime || !endTime) {
       toast.error('Please select a date and time range.');
       return;
@@ -68,28 +72,25 @@ export default function BookModal({ studio }: { studio: Studio }) {
         return;
       }
 
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/bookings`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            studioId: studio._id,
-            studioTitle: studio.title,
-            studioImage: studio.image,
-            location: studio.location,
-            hourlyRate: studio.hourlyRate,
-            userEmail: user!.email,
-            date,
-            startTime,
-            endTime,
-            status: 'Pending',
-          }),
+      const res = await fetch(buildApiUrl('/bookings'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
         },
-      );
+        body: JSON.stringify({
+          studioId: studio._id,
+          studioTitle: studio.title,
+          studioImage: studio.image,
+          location: studio.location,
+          hourlyRate: studio.hourlyRate,
+          userEmail: user!.email,
+          date,
+          startTime,
+          endTime,
+          status: 'Pending',
+        }),
+      });
       const data = await res.json().catch(() => null);
 
       if (!res.ok) {
@@ -159,8 +160,7 @@ export default function BookModal({ studio }: { studio: Studio }) {
                   onChange={e => {
                     setStartTime(e.target.value);
                     /* start pore change korle end o shathe adjust hobe (eta jeno always valid thake) */
-                    if (endTime && e.target.value >= endTime)
-                      setEndTime('');
+                    if (endTime && e.target.value >= endTime) setEndTime('');
                   }}
                   className="rounded-xl border border-zinc-200 px-4 py-3 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
                 />
@@ -183,11 +183,17 @@ export default function BookModal({ studio }: { studio: Studio }) {
                   <span className="text-zinc-500">
                     {hours > 0 ? `${hours} hr × $${studio.hourlyRate}` : 'Rate'}
                   </span>
-                  <span className="font-black">${total || studio.hourlyRate}</span>
+                  <span className="font-black">
+                    ${total || studio.hourlyRate}
+                  </span>
                 </div>
                 <div className="mt-2 flex justify-between text-xs dark:text-white">
-                  <span className="text-zinc-500">Security deposit (refundable)</span>
-                  <span className="font-bold">${studio.securityDeposit ?? 0}</span>
+                  <span className="text-zinc-500">
+                    Security deposit (refundable)
+                  </span>
+                  <span className="font-bold">
+                    ${studio.securityDeposit ?? 0}
+                  </span>
                 </div>
               </div>
             </div>
