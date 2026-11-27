@@ -50,9 +50,6 @@ export default function BookModal({ studio }: { studio: Studio }) {
   }
 
   async function handleBook() {
-    const token = await getAuthToken();
-    console.log('MY TOKEN:', token); // eita add koro
-    console.log('TOKEN LENGTH:', token?.length);
     if (!date || !startTime || !endTime) {
       toast.error('Please select a date and time range.');
       return;

@@ -22,7 +22,6 @@ export const auth = betterAuth({
     requireEmailVerification: false,
   },
 
-  // --- FIX: Account linking enable ---
   account: {
     accountLinking: {
       enabled: true,
@@ -42,11 +41,26 @@ export const auth = betterAuth({
     : {}),
 
   secret: process.env.BETTER_AUTH_SECRET,
-  plugins: [jwt()],
+  plugins: [
+    jwt({
+      jwt: {
+        expirationTime: '7d',
+        definePayload: ({ user }) => {
+          return {
+            id: user.id,
+            email: user.email,
+            name: user.name,
+          };
+        },
+      },
+      jwks: {
+        keyPairConfig: { alg: 'EdDSA', crv: 'Ed25519' },
+      },
+    }),
+  ],
   session: {
     cookieCache: {
       enabled: true,
-      strategy: 'jwt',
       maxAge: 7 * 24 * 60 * 60, // 7 days
     },
   },
