@@ -20,39 +20,49 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
 
-    const { data, error } = await authClient.signIn.email({
-      email,
-      password,
-    });
+    try {
+      const { data, error } = await authClient.signIn.email({
+        email,
+        password,
+      });
 
-    if (error) {
-      toast.error(
-        error.message === 'Invalid email or password'
-          ? 'Wrong email or password. Please try again.'
-          : (error.message ?? 'Login failed'),
-      );
+      if (error) {
+        toast.error(
+          error.message === 'Invalid email or password'
+            ? 'Wrong email or password. Please try again.'
+            : (error.message ?? 'Login failed'),
+        );
+        return;
+      }
+
+      toast.success(`Welcome back, ${data?.user?.name ?? 'creator'}!`);
+      router.push(desiredRoute);
+      router.refresh();
+    } catch {
+      toast.error('Cannot reach the login service. Please try again.');
+    } finally {
       setLoading(false);
-      return;
     }
-
-    toast.success(`Welcome back, ${data?.user?.name ?? 'creator'}!`);
-    router.push(desiredRoute);
   }
 
   async function handleGoogle() {
     setGoogleLoading(true);
-    const { error, data } = await authClient.signIn.social({
-      provider: 'google',
-      callbackURL: desiredRoute,
-    });
+    try {
+      const { error, data } = await authClient.signIn.social({
+        provider: 'google',
+        callbackURL: desiredRoute,
+      });
 
-    if (error) {
-      toast.error(error.message ?? 'Google sign-in failed. Please try again.');
-    } else if (data?.url && !data.redirect) {
-      // react client redirect unccho na korle nijei navigate koro
-      window.location.href = data.url;
+      if (error) {
+        toast.error(error.message ?? 'Google sign-in failed. Please try again.');
+      } else if (data?.url && !data.redirect) {
+        window.location.href = data.url;
+      }
+    } catch {
+      toast.error('Cannot reach Google sign-in. Please try again.');
+    } finally {
+      setGoogleLoading(false);
     }
-    setGoogleLoading(false);
   }
 
   return (

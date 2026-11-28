@@ -54,37 +54,47 @@ export default function RegisterPage() {
     }
 
     setLoading(true);
-    const { error } = await authClient.signUp.email({
-      name: form.name,
-      email: form.email,
-      password: form.password,
-      image: form.image || undefined,
-    });
+    try {
+      const { error } = await authClient.signUp.email({
+        name: form.name,
+        email: form.email,
+        password: form.password,
+        image: form.image || undefined,
+      });
 
-    if (error) {
-      toast.error(error.message ?? 'Registration failed');
+      if (error) {
+        toast.error(error.message ?? 'Registration failed');
+        return;
+      }
+
+      toast.success('Account created! Please log in.');
+      router.push(`/login?redirect=${encodeURIComponent(desiredRoute)}`);
+      router.refresh();
+    } catch {
+      toast.error('Cannot reach the registration service. Please try again.');
+    } finally {
       setLoading(false);
-      return;
     }
-
-    toast.success('Account created! Please log in.');
-    router.push(`/login?redirect=${encodeURIComponent(desiredRoute)}`);
   }
 
   async function handleGoogle() {
     setGoogleLoading(true);
-    const { error, data } = await authClient.signIn.social({
-      provider: 'google',
-      callbackURL: desiredRoute,
-    });
+    try {
+      const { error, data } = await authClient.signIn.social({
+        provider: 'google',
+        callbackURL: desiredRoute,
+      });
 
-    if (error) {
-      toast.error(error.message ?? 'Google sign-up failed. Please try again.');
-    } else if (data?.url && !data.redirect) {
-      // react client redirect unccho na korle nijei navigate koro
-      window.location.href = data.url;
+      if (error) {
+        toast.error(error.message ?? 'Google sign-up failed. Please try again.');
+      } else if (data?.url && !data.redirect) {
+        window.location.href = data.url;
+      }
+    } catch {
+      toast.error('Cannot reach Google sign-up. Please try again.');
+    } finally {
+      setGoogleLoading(false);
     }
-    setGoogleLoading(false);
   }
 
   const rule = (ok: boolean) =>

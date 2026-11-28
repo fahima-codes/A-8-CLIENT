@@ -178,12 +178,15 @@ export default function BookModal({ studio }: { studio: Studio }) {
               <div className="rounded-2xl bg-zinc-50 p-4 dark:bg-zinc-800">
                 <div className="flex justify-between text-sm dark:text-white">
                   <span className="text-zinc-500">
-                    {hours > 0 ? `${hours} hr × $${studio.hourlyRate}` : 'Rate'}
+                    {hours > 0
+                      ? `${hours.toFixed(2)} hr × $${studio.hourlyRate}`
+                      : 'Rate'}
                   </span>
                   <span className="font-black">
-                    ${total || studio.hourlyRate}
+                    ${(total || studio.hourlyRate).toFixed(2)}
                   </span>
                 </div>
+
                 <div className="mt-2 flex justify-between text-xs dark:text-white">
                   <span className="text-zinc-500">
                     Security deposit (refundable)

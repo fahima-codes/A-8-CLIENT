@@ -10,10 +10,16 @@ const db = client.db('studioSpace');
 
 export const auth = betterAuth({
   database: mongodbAdapter(db),
-  baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:3000',
+  baseURL:
+    process.env.NEXT_PUBLIC_APP_URL ||
+    process.env.BETTER_AUTH_URL ||
+    'http://localhost:3000',
   trustedOrigins: [
     'http://localhost:3000',
     'https://a-8-client-six.vercel.app',
+    ...(process.env.NEXT_PUBLIC_APP_URL
+      ? [process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, '')]
+      : []),
   ],
   emailAndPassword: {
     enabled: true,

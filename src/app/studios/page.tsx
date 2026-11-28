@@ -39,6 +39,8 @@ function StudiosContent() {
   const [search, setSearch] = useState('');
   const [categoryOverride, setCategoryOverride] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadCount, setReloadCount] = useState(0);
 
   // Derived: query param geeki প্রেi..(kategori) chip click override
   const category = categoryOverride ?? initialCategory;
@@ -52,15 +54,17 @@ function StudiosContent() {
 
         const data = await res.json();
         setStudios(Array.isArray(data) ? data : data.data || []);
+        setLoadError(false);
       } catch (error) {
         console.error(error);
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
     }
 
     loadStudios();
-  }, []);
+  }, [reloadCount]);
 
   const categories = useMemo(
     () => ['All spaces', ...new Set(studios.map(studio => studio.category))],
@@ -154,6 +158,28 @@ function StudiosContent() {
                 className="h-[360px] animate-pulse rounded-3xl bg-zinc-200"
               />
             ))}
+          </div>
+        ) : loadError ? (
+          <div
+            role="alert"
+            className="mt-8 rounded-3xl border border-red-200 bg-white px-6 py-16 text-center"
+          >
+            <p className="text-lg font-bold text-zinc-900">
+              Studios are temporarily unavailable
+            </p>
+            <p className="mt-2 text-sm text-zinc-500">
+              The studio service could not be reached. Please try again shortly.
+            </p>
+            <button
+              onClick={() => {
+                setLoading(true);
+                setLoadError(false);
+                setReloadCount(count => count + 1);
+              }}
+              className="mt-5 rounded-full bg-zinc-950 px-5 py-3 text-sm font-bold text-white"
+            >
+              Try again
+            </button>
           </div>
         ) : filteredStudios.length ? (
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
